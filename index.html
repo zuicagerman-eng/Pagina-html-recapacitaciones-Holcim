@@ -6714,7 +6714,7 @@
 /* Versión del curso. Sirve para saber de un vistazo si estás viendo la última
    o una copia vieja guardada en la caché del navegador. Se muestra abajo en la
    ventana de bienvenida y junto al contador de pasos al pasar el mouse. */
-var VERSION_CURSO = "2026-11-10-b";
+var VERSION_CURSO = "2026-12-03-a";
 var PIN_ADMIN = "2026";
 /* ====== EXAMEN FINAL ======
    PREGUNTAS_EXAMEN: cuántas preguntas tiene el examen EN TOTAL. Las
@@ -6850,6 +6850,23 @@ var REPORTE_EMAIL = "german.zuica@holcim.com"; // correo de respaldo (modo "abri
    Pages, puedes dejar BASE = "" y funcionará igual con rutas relativas. */
 var BASE = "https://zuicagerman-eng.github.io/Pagina-html-recapacitaciones-Holcim/";
 function asset(ruta){ return BASE + ruta; }   // helper: asset("imagenes/logo-barra.png")
+
+/* ====== DIRECCION QUE SE REPARTE ======
+   El curso arma solo los enlaces que entrega: el del QR de una jornada y el de
+   "compartir el examen". Hasta ahora los sacaba de la direccion desde la que
+   estuviera abierto, que es lo correcto cuando se abre directo.
+
+   Pero si el curso se reparte desde OTRA direccion —por ejemplo un Apps Script
+   que lo enmarca para no enseñar la de GitHub— esa cuenta no sale: dentro del
+   marco "location" sigue siendo la de GitHub, asi que el QR mandaria a la gente
+   justo a la direccion que se queria esconder.
+   Pon aqui esa direccion publica, con la barra o el "/exec" final, y todos los
+   enlaces saldran con ella. Vacio = como siempre, la direccion desde la que se
+   abrio. */
+var ENLACE_PUBLICO = "";
+function enlaceBase(){
+  return ENLACE_PUBLICO || (location.origin + location.pathname);
+}
 
 /* ====== LOGOS (sube tus PNG a la carpeta imagenes/) ======
    - logo-esquina.png        : logo pequeño de la esquina superior izquierda
@@ -9332,7 +9349,7 @@ function montarSesion(){
       tipo: 'Sesiones', fecha: new Date().toLocaleString('es-CO'),
       Codigo: ses.id, Planta: ses.planta, FechaSesion: fechaCorta(ses.fecha), HoraSesion: ses.hora,
       Curso: (typeof NOMBRE_CAPACITACION !== 'undefined') ? NOMBRE_CAPACITACION : '',
-      Enlace: location.origin + location.pathname + '?ir=examen&ses=' + encodeURIComponent(ses.id),
+      Enlace: enlaceBase() + '?ir=examen&ses=' + encodeURIComponent(ses.id),
       Navegador: navigator.userAgent
     };
     try{
@@ -11190,7 +11207,7 @@ document.addEventListener('DOMContentLoaded', function(){
      otro los examenes en papel para los que no. En una planta conviven los dos
      casos, por eso ninguna de las dos mitades es la de repuesto. */
   function urlDeLaSesion(){
-    var u = location.origin + location.pathname + '?ir=examen';
+    var u = enlaceBase() + '?ir=examen';
     if(SESION) u += '&ses=' + encodeURIComponent(SESION.id) +
                     '&sf=' + encodeURIComponent(SESION.fecha || '') +
                     '&sh=' + encodeURIComponent(SESION.hora || '') +
