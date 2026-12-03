@@ -206,7 +206,7 @@ var URL_CURSO = "https://zuicagerman-eng.github.io/Pagina-html-recapacitaciones-
    siguen atendidos por el codigo viejo. Este sello es lo que permite verlo:
    comprobarPublicacion() se lo pregunta a la implementacion y compara.
    Subelo cada vez que cambie algo de fondo. */
-var VERSION_GS = "2026-10-22-a";
+var VERSION_GS = "2026-12-03-a";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    LISTA DE PERSONAL  ·  la cédula como llave del examen
@@ -370,13 +370,43 @@ function doGet(e) {
       throw err2;
     }
   }
+  /* ═══ LA (RE) INDUCCION, ENMARCADA ═══
+     Antes esto REDIRIGIA al curso, y por eso la barra de direcciones acababa
+     mostrando github.io: el enlace de Google solo servia para el primer salto.
+     Ahora el curso se carga DENTRO de esta pagina, asi que la direccion que ve
+     la persona sigue siendo la /exec de aqui.
+
+     El curso no se mueve: sigue viviendo en GitHub y se sirve desde alli. Esto
+     cambia la direccion que se reparte, no donde esta el curso. Y no lo
+     esconde: con clic derecho → "Ver codigo del marco" sale GitHub igual.
+
+     Los resultados NO pasan por aqui. El curso sigue mandandolos a su
+     REPORTE_URL, que es la app que alimenta el Drive de Holcim. Este proyecto
+     solo entrega la pagina. */
   var destino = URL_CURSO.replace(/"/g, '');
+
+  /* Lo que venga en la direccion se le pasa al curso. Sin esto, quien escanea
+     el QR de una jornada (?ir=examen&ses=...) entraria por la primera lamina y
+     tendria que pasar las 101 para llegar al examen. Todo por
+     encodeURIComponent, que de paso deja el valor inofensivo dentro del src. */
+  var cola = [];
+  if (e && e.parameter) {
+    Object.keys(e.parameter).forEach(function (k) {
+      cola.push(encodeURIComponent(k) + '=' + encodeURIComponent(e.parameter[k]));
+    });
+  }
+  if (cola.length) destino += (destino.indexOf('?') >= 0 ? '&' : '?') + cola.join('&');
+
   return HtmlService.createHtmlOutput(
-      '<!DOCTYPE html><meta charset="utf-8">' +
+      '<!DOCTYPE html><html><head><meta charset="utf-8">' +
       '<title>HSE-001 (Re) Inducción H&amp;S 2026</title>' +
-      '<p style="font:15px/1.5 system-ui;padding:24px">Abriendo la (Re) Inducción… ' +
-      'Si no avanza sola, <a id="ir" href="' + destino + '">entra aquí</a>.</p>' +
-      '<script>var u="' + destino + '";try{top.location.replace(u)}catch(e){location.replace(u)}<\/script>')
+      '<style>html,body{margin:0;height:100%;overflow:hidden;background:#071a38}' +
+      'iframe{border:0;width:100%;height:100%;display:block}</style></head><body>' +
+      /* "allow" y "allowfullscreen" no son adorno: sin ellos el video no se
+         puede poner a pantalla completa y en algunos navegadores ni arranca. */
+      '<iframe src="' + destino + '" ' +
+      'allow="autoplay; fullscreen; picture-in-picture; clipboard-write" ' +
+      'allowfullscreen></iframe></body></html>')
     .setTitle('HSE-001 (Re) Inducción H&S 2026')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
